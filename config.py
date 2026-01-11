@@ -1,0 +1,87 @@
+from pathlib import Path
+import logging
+import logging.config
+
+class Project:
+    def __init__(self) -> None:
+        self.base_dir: Path = Path(__file__).parent
+        self._init_paths()
+        self._create_directories()
+    
+    def _init_paths(self) -> None:
+        """ initialization directories and files paths """
+        self.data_dir: Path = self.base_dir / "data"
+
+        self.logs_dir: Path = self.data_dir / "logs"
+        self.charts_dir: Path = self.data_dir / "charts"
+
+        self.db_file: Path = self.data_dir / "database.db"
+    
+    def _create_directories(self) -> None:
+        """ Creating directories """
+        directories: list[Path] = [self.data_dir, self.logs_dir, self.charts_dir]
+
+        for directory in directories:
+            directory.mkdir(parents=True, exist_ok=True)
+
+""" configuration for logs """
+LOGGING_CONFIG = {
+    'version': 1,
+    'disable_existing_loggers': True, # True/False - enable/disable exists loggers
+    'formatters': {
+        'file_formatter': { # format for log files 
+            'format': '[%(asctime)s - %(name)s - %(levelname)s]: %(message)s',
+            'datafmt': '%Y-%m-%d %H:%M:%S'
+        },
+        'console_formatter': { # format for console output logs
+            'format': '[%(levelname)s]: %(message)s'
+        }
+    },
+    'handlers': {
+        'file_handler': { # config for log files
+        'class': 'logging.handlers.RotatingFileHandler',
+        'formatter': 'file_formatter'
+        },
+        'console_handler': { # config for console logs
+            'class': 'logging.StreamHandler',
+            'formatter': 'console_formatter'
+        }
+    },
+    'root': {
+        'handlers': ['file_handler', 'console_handler'],
+        'level': 'DEBUG'
+    }
+}
+def setup_logger(file_path: str,
+                file_name: str = "app",
+                file_log_level: int = logging.DEBUG,
+                console_log_level: int = logging.INFO,
+                maxBytes: float = 1024*1024*5,
+                backupCount: int = 3) -> logging.Logger:
+    """ setup logger and getting it
+
+        args:
+            - file_path: path to directory with logs
+        
+        optional args:
+            - file_name: set name for logs and their file. Name will 
+            - file_log_level: set level for file logs
+            - console_log_level: set level for console logs
+            - maxBytes: set max size for file logs
+            - backupCount: set count of log backups
+    """
+    try:
+        handlers = LOGGING_CONFIG['handlers']
+        handlers['console_handler']['level'] = console_log_level
+
+        file_handler = handlers['file_handler']
+        file_handler['filename'] = f"{file_path}/{file_name}.log"
+        file_handler['maxBytes'] = maxBytes
+        file_handler['backupCount'] = backupCount
+
+        logging.config.dictConfig(LOGGING_CONFIG)
+        logger = logging.getLogger(file_name)
+        logger.info("initialization logs")
+        return logger
+    except Exception as e:
+        raise Exception(f"error in setting logs: {e}")
