@@ -53,6 +53,7 @@ LOGGING_CONFIG = {
     }
 }
 def setup_logger(file_path: str,
+                log_name: "",
                 file_name: str = "app",
                 file_log_level: int = logging.DEBUG,
                 console_log_level: int = logging.INFO,
@@ -80,7 +81,9 @@ def setup_logger(file_path: str,
         file_handler['backupCount'] = backupCount
 
         logging.config.dictConfig(LOGGING_CONFIG)
-        logger = logging.getLogger(file_name)
+
+        log_name = log_name if log_name != "" else file_name
+        logger = logging.getLogger(log_name)
         logger.info("initialization logs")
         return logger
     except Exception as e:
