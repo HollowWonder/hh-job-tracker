@@ -2,6 +2,9 @@ from pathlib import Path
 import logging
 import logging.config
 
+logging.getLogger("httpx").disabled = True
+logging.getLogger("httpcore").disabled = True
+
 class Project:
     def __init__(self) -> None:
         self.base_dir: Path = Path(__file__).parent
@@ -71,6 +74,11 @@ def setup_logger(file_path: str,
             - maxBytes: set max size for file logs
             - backupCount: set count of log backups
     """
+    """ logging settings for not saving httpx logs """
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
+    logging.getLogger("h11").setLevel(logging.WARNING)
+    
     try:
         handlers = LOGGING_CONFIG['handlers']
         handlers['console_handler']['level'] = console_log_level
@@ -84,7 +92,6 @@ def setup_logger(file_path: str,
 
         log_name = log_name if log_name != "" else file_name
         logger = logging.getLogger(log_name)
-        logger.info("initialization logs")
         return logger
     except Exception as e:
         raise Exception(f"error in setting logs: {e}")
