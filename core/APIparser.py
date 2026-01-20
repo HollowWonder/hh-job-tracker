@@ -1,14 +1,16 @@
 import httpx
 import logging
 import fake_useragent
+import sqlite3
+import pandas as pd
 from datetime import datetime
 from typing import Any, TypedDict, Optional
 from config import setup_logger
 
 
 class APIParse:
-    data_of_vacancies_overview: list[Any] = []
-    data_of_vacancies_details: list[Any] = []
+    data_of_vacancies_overview: list[tuple] = []
+    data_of_vacancies_details: list[tuple] = []
     vacancies: list[dict[str, Any]] = []
 
     API_URL: str = "https://api.hh.ru/vacancies"
@@ -28,11 +30,17 @@ class APIParse:
             }
     
     logger: logging.Logger
+    df_path: str
 
-    def __init__(self, log_path: str) -> None:
+    def __init__(self, log_path: str, db_path: str) -> None:
+        self.db_path = db_path
         self.logger = setup_logger(file_path=log_path, log_name="API", file_name="scraper")
+        self.run()
+    
+    def run(self) -> None:
         self.pagination()
         self.sort_vacancies()
+        self.save_to_sql()
     
     def get_api(self) -> dict[str, Any]:
         """ parsing api hh.ru """
@@ -130,16 +138,20 @@ class APIParse:
             responsibility = snippet.get('responsibility')
 
             work_formats_dict: list[dict[str, Any]] = vacancy_json.get('work_format', [])
-            work_formats: list[Any] = [APIParse.get_json_element(work_format) for work_format in work_formats_dict]
+            work_formats_list: list[Any] = [APIParse.get_json_element(work_format) for work_format in work_formats_dict]
+            work_formats: str = '|'.join(work_formats_list)
 
             working_hours_dict: list[dict[str, Any]] = vacancy_json.get('working_hours', [])
-            working_hours: list[Any] = [APIParse.get_json_element(wh) for wh in working_hours_dict]
+            working_hours_list: list[Any] = [APIParse.get_json_element(wh) for wh in working_hours_dict]
+            working_hours: str = '|'.join(working_hours_list)
 
             work_schedule_by_days_dict: list[dict[str, Any]] = vacancy_json.get('work_schedule_by_days', [])
-            work_schedule_by_days: list[Any] = [APIParse.get_json_element(wsbd) for wsbd in work_schedule_by_days_dict]
+            work_schedule_by_days_list: list[Any] = [APIParse.get_json_element(wsbd) for wsbd in work_schedule_by_days_dict]
+            work_schedule_by_days: str = '|'.join(work_schedule_by_days_list)
 
             professional_roles_dict: list[dict[str, Any]] = vacancy_json.get('professional_roles', {})
-            professional_roles: list[Any] = [APIParse.get_json_element(pr) for pr in professional_roles_dict]
+            professional_roles_list: list[Any] = [APIParse.get_json_element(pr) for pr in professional_roles_dict]
+            professional_roles: str = '|'.join(professional_roles_list)
 
             details_data = (
                 vacancy_json.get('id'),
@@ -180,7 +192,30 @@ class APIParse:
         for vacancy in self.vacancies:
             self.sort_vacancy(vacancy)
 
-    
-    
+    def save_to_sql(self) -> None:
+        " saving to sqlite3 database "
+        try:
+            overview_columns: list[str] = ['id', 'name', 'salary_from', 'salary_to', 'salary_currency','employer', 'area', 'experience', 'schedule', 'employment','published_at', 'alternate_url', 'archived']
 
+            details_columns: list[str] = ['id', 'salary_mode', 'salary_frequency', 'requirement','responsibility', 'work_formats', 'working_hours','work_schedule_by_days', 'professional_roles']
+
+            df_overview: pd.DataFrame = pd.DataFrame(self.data_of_vacancies_overview, columns=overview_columns, )
+            df_details: pd.DataFrame = pd.DataFrame(self.data_of_vacancies_details, columns=details_columns)
+
+            df_overview['salary_from'] = pd.to_numeric(df_overview['salary_from'], errors='coerce')
+            df_overview['salary_to'] = pd.to_numeric(df_overview['salary_to'],   errors='coerce')
+            df_overview['published_at'] = pd.to_datetime(df_overview['published_at'], errors='coerce')
+
+            try:
+                with sqlite3.connect(self.db_path) as conn:
+                    df_overview.to_sql(name='vacancies_overview', con= conn, if_exists='replace', index=False, method='multi')
+                    df_details.to_sql(name='vacancies_details', con= conn, if_exists='replace', index=False, method='multi')
+                    
+                    self.logger.info("vacancies  was add in database")
+            except sqlite3.Error as e:
+                self.logger.critical(f"connection error: {e}")
+                raise sqlite3.Error
+        except Exception as e:
+            self.logger.critical(f"error in saving vacancies: {e}")
+            raise Exception   
 
