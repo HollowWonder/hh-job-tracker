@@ -19,6 +19,7 @@ class Project:
         self.charts_dir: Path = self.data_dir / "charts"
 
         self.db_file: Path = self.data_dir / "database.db"
+        self.vacancies_json: Path = self.data_dir / "vacancies.json"
     
     def _create_directories(self) -> None:
         """ Creating directories """
@@ -26,6 +27,17 @@ class Project:
 
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)
+    
+    def get_str_paths(self, name: str):
+        return {
+            'base': str(self.base_dir),
+            'data': str(self.data_dir),
+            'logs': str(self.logs_dir),
+            'charts': str(self.charts_dir),
+            'database': str(self.db_file),
+            'vacancies': str(self.vacancies_json)
+        }
+
 
 """ configuration for logs """
 LOGGING_CONFIG = {

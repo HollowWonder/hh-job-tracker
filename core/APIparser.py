@@ -3,15 +3,54 @@ import logging
 import fake_useragent
 import sqlite3
 import pandas as pd
+import json
 from datetime import datetime
-from typing import Any, TypedDict, Optional
+from typing import Any, Optional, TypedDict, TypeAlias
 from config import setup_logger
 
+def get_json_element(directory: dict, element_name: str = "name") -> str:
+        """ safe getting name from directory """
+        default_name: str = "None"
+        try:
+            return directory.get(element_name).replace('\xa0', ' ')
+        except:
+            return default_name
+
+class VacancyOverview(TypedDict):
+    name: str
+    employer: str
+    area: str
+    alternate_url: str
+    archived: bool = False
+    salary_from: Optional[int] = None
+    salary_to: Optional[int] = None
+    salary_currency: Optional[str] = None
+    experience: Optional[str] = None
+    schedule: Optional[str] = None
+    employment: Optional[str] = None
+    published_at: Optional[datetime] = None
+    alternate_url: str
+    archived: bool = False
+
+class VacancyDetails(TypedDict, total=False):
+    salary_mode: Optional[str]
+    salary_frequency: Optional[str]
+    requirement: Optional[str]
+    responsibility: Optional[str]
+    work_formats: dict[str, str]
+    working_hours: dict[str, str]
+    work_schedule_by_days: dict[str, str]
+    professional_roles: dict[str, str]
+
+class VacancyData(TypedDict, total=False):
+    overview: VacancyOverview
+    details: VacancyDetails
+
+VacancyStorage: TypeAlias = dict[str, VacancyData]
 
 class APIParse:
-    data_of_vacancies_overview: list[tuple] = []
-    data_of_vacancies_details: list[tuple] = []
-    vacancies: list[dict[str, Any]] = []
+    data_of_vacancies: VacancyStorage = {}
+    vacancies: list[dict] = []
 
     API_URL: str = "https://api.hh.ru/vacancies"
     DEFAULT_PARAMS: dict[str, float | int | str] = {
@@ -20,27 +59,24 @@ class APIParse:
         'industry': 7,
         'page': 0
     }
-    """
-        all another params for search vacancy you can find on:
+    """ all another params for search vacancy you can find on:
         1. https://api.hh.ru/openapi/redoc#tag/Poisk-vakansij
-        2. https://api.hh.ru/dictionaries, but there not always correct info
-    """
+        2. https://api.hh.ru/dictionaries, but there not always correct info """
     DEFAULT_HEADER = {
                 "user-agent": fake_useragent.UserAgent().random
             }
     
     logger: logging.Logger
-    df_path: str
-
-    def __init__(self, log_path: str, db_path: str) -> None:
-        self.db_path = db_path
+    json_path: str
+    def __init__(self, log_path: str, json_path: str) -> None:
         self.logger = setup_logger(file_path=log_path, log_name="API", file_name="scraper")
+        self.json_path = json_path
         self.run()
     
     def run(self) -> None:
         self.pagination()
         self.sort_vacancies()
-        self.save_to_sql()
+        self.save_data()
     
     def get_api(self) -> dict[str, Any]:
         """ parsing api hh.ru """
@@ -76,106 +112,84 @@ class APIParse:
         try:
             vacancy_id = vacancy_json.get('id')
             self.logger.debug(f"start parsing vacancy: {vacancy_id}")
-            self.data_of_vacancies_overview.append(self.sort_vacancy_overview(vacancy_json))
-            self.data_of_vacancies_details.append(self.sort_vacancy_details(vacancy_json))
+            self.data_of_vacancies[vacancy_id] = {
+                'overview': self.sort_vacancy_overview(vacancy_json),
+                'details': self.sort_vacancy_details(vacancy_json)
+            }
             self.logger.debug(f"successful parsing vacancy")
         except Exception as e:
             self.logger.warning(f'failed parsing vacancy: {e}')
         except TypeError as te:
             self.logger.warning(f'failed parsing vacancy: {te}')
-    
+
     @staticmethod
-    def sort_vacancy_overview(vacancy_json: dict[str, Any]) -> list[Any]:
-        """
-        parsing vacancy_json to overview format
-        """
+    def sort_vacancy_overview(vacancy_json: dict) -> VacancyOverview:
+        """ parsing info form vacancy
+        
+        args:
+            - vacancy_json: dicit with info about vacancy
+        
+        return: vacansy will be add in data """
         try:
             salary_data = vacancy_json.get('salary_range', {})
             if salary_data is None:
                 salary_data = {}
-            salary_from = salary_data.get('from')
-            salary_to = salary_data.get('to')
-            salary_currency = salary_data.get('currency')
 
             published_at_str = vacancy_json.get('published_at')
             published_at = None
             if published_at_str:
                 published_at = datetime.fromisoformat(published_at_str).strftime('%Y-%m-%d %H:%M:%S')
             
-            overview_data = (
-                vacancy_json.get('id'),
-                APIParse.get_json_element(vacancy_json),
-                salary_from,
-                salary_to,
-                salary_currency,
-                APIParse.get_json_element(vacancy_json.get('employer', {})),
-                APIParse.get_json_element(vacancy_json.get('area', {})),
-                APIParse.get_json_element(vacancy_json.get('experience', {})),
-                APIParse.get_json_element(vacancy_json.get('schedule', {})),
-                APIParse.get_json_element(vacancy_json.get('employment', {})),
-                published_at,
-                vacancy_json.get('alternate_url'),
-                vacancy_json.get('archived', False)
-            )
+            overview_data: VacancyOverview = {
+                'name': get_json_element(vacancy_json),
+                'salary_from': salary_data.get('from'),
+                'salary_to': salary_data.get('to'),
+                'salary_currency': salary_data.get('currency'),
+                'employer': get_json_element(vacancy_json.get('employer', {})),
+                'area': get_json_element(vacancy_json.get('area', {})),
+                'experience': get_json_element(vacancy_json.get('experience', {})),
+                'schedule': get_json_element(vacancy_json.get('schedule', {})),
+                'employment': get_json_element(vacancy_json.get('employment', {})),
+                'published_at': published_at,
+                'alternate_url': vacancy_json.get('alternate_url'),
+                'archived': vacancy_json.get('archived', False)
+            }
             return overview_data
         except Exception as e:
             raise Exception(f"overview - {e}")
 
     @staticmethod
-    def sort_vacancy_details(vacancy_json: dict[str, Any]) -> list[Any]:
-        """
-            parsing vacancy_json to datails format
-        """
+    def sort_vacancy_details(vacancy_json: dict[str, Any]) -> VacancyDetails:
+        """ parsing vacancy_json to datails format """
         try:
             salary_data = vacancy_json.get('salary_range', {})
             if salary_data is None:
                 salary_data = {}
-            salary_mode = APIParse.get_json_element(salary_data.get('mode', {}))
-            salary_frequency = APIParse.get_json_element(salary_data.get('frequency', {}))
+            salary_mode = get_json_element(salary_data.get('mode', {}))
+            salary_frequency = get_json_element(salary_data.get('frequency', {}))
 
             snippet = vacancy_json.get('snippet', {})
             requirement = snippet.get('requirement')
             responsibility = snippet.get('responsibility')
 
-            work_formats_dict: list[dict[str, Any]] = vacancy_json.get('work_format', [])
-            work_formats_list: list[Any] = [APIParse.get_json_element(work_format) for work_format in work_formats_dict]
-            work_formats: str = '|'.join(work_formats_list)
-
-            working_hours_dict: list[dict[str, Any]] = vacancy_json.get('working_hours', [])
-            working_hours_list: list[Any] = [APIParse.get_json_element(wh) for wh in working_hours_dict]
-            working_hours: str = '|'.join(working_hours_list)
-
-            work_schedule_by_days_dict: list[dict[str, Any]] = vacancy_json.get('work_schedule_by_days', [])
-            work_schedule_by_days_list: list[Any] = [APIParse.get_json_element(wsbd) for wsbd in work_schedule_by_days_dict]
-            work_schedule_by_days: str = '|'.join(work_schedule_by_days_list)
-
-            professional_roles_dict: list[dict[str, Any]] = vacancy_json.get('professional_roles', {})
-            professional_roles_list: list[Any] = [APIParse.get_json_element(pr) for pr in professional_roles_dict]
-            professional_roles: str = '|'.join(professional_roles_list)
-
-            details_data = (
-                vacancy_json.get('id'),
-                salary_mode,
-                salary_frequency,
-                requirement,
-                responsibility,
-                work_formats,
-                working_hours,
-                work_schedule_by_days,
-                professional_roles
-            )
+            details_data = {
+                'salary_mode': salary_mode,
+                'salary_frequency':salary_frequency,
+                'requirement': requirement,
+                'responsibility': responsibility
+            }
+            list_of_dict: list[str] = ['working_hours', 'working_hours','work_schedule_by_days','professional_roles']
+            for dictionary_name in list_of_dict:
+                dictionary: dict[str, str] = vacancy_json.get(dictionary_name, [])
+                if dictionary is None:
+                    continue
+                for element in dictionary:
+                    details_data[dictionary_name] = {
+                        element.get('id'): element.get('name')
+                    }
             return details_data
         except Exception as e:
             raise Exception(f"details - {e}")
-    
-    @staticmethod
-    def get_json_element(directory: dict, element_name: str = "name") -> str:
-        """ safe getting name from directory """
-        default_name: str = "None"
-        try:
-            return directory.get(element_name).replace('\xa0', ' ')
-        except:
-            return default_name
 
     def pagination(self) -> None:
         """ parsing of all api pages. Well, almost, official api limit is 20 pages for 100 vacancies. """
@@ -191,31 +205,13 @@ class APIParse:
         """ sort all vacancies """
         for vacancy in self.vacancies:
             self.sort_vacancy(vacancy)
-
-    def save_to_sql(self) -> None:
-        " saving to sqlite3 database "
+    
+    def save_data(self) -> None:
+        """ saving vacancies in json data"""
         try:
-            overview_columns: list[str] = ['id', 'name', 'salary_from', 'salary_to', 'salary_currency','employer', 'area', 'experience', 'schedule', 'employment','published_at', 'alternate_url', 'archived']
-
-            details_columns: list[str] = ['id', 'salary_mode', 'salary_frequency', 'requirement','responsibility', 'work_formats', 'working_hours','work_schedule_by_days', 'professional_roles']
-
-            df_overview: pd.DataFrame = pd.DataFrame(self.data_of_vacancies_overview, columns=overview_columns, )
-            df_details: pd.DataFrame = pd.DataFrame(self.data_of_vacancies_details, columns=details_columns)
-
-            df_overview['salary_from'] = pd.to_numeric(df_overview['salary_from'], errors='coerce')
-            df_overview['salary_to'] = pd.to_numeric(df_overview['salary_to'],   errors='coerce')
-            df_overview['published_at'] = pd.to_datetime(df_overview['published_at'], errors='coerce')
-
-            try:
-                with sqlite3.connect(self.db_path) as conn:
-                    df_overview.to_sql(name='vacancies_overview', con= conn, if_exists='replace', index=False, method='multi')
-                    df_details.to_sql(name='vacancies_details', con= conn, if_exists='replace', index=False, method='multi')
-                    
-                    self.logger.info("vacancies  was add in database")
-            except sqlite3.Error as e:
-                self.logger.critical(f"connection error: {e}")
-                raise sqlite3.Error
-        except Exception as e:
-            self.logger.critical(f"error in saving vacancies: {e}")
-            raise Exception   
-
+            with open(self.json_path, 'w', encoding='utf-8') as file:
+                json.dump(self.data_of_vacancies, file, indent=4, ensure_ascii=False)
+                self.logger.info("vacancies was save in json data")
+        except json.JSONDecodeError as e:
+            self.logger.critical(f'error in saving vacancies: {e}')
+            raise json.JSONDecodeError()    
