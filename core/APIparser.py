@@ -71,7 +71,6 @@ class APIParse:
     def __init__(self, log_path: str, json_path: str) -> None:
         self.logger = setup_logger(file_path=log_path, log_name="API", file_name="scraper")
         self.json_path = json_path
-        self.run()
     
     def run(self) -> None:
         self.pagination()
@@ -178,7 +177,7 @@ class APIParse:
                 'requirement': requirement,
                 'responsibility': responsibility
             }
-            list_of_dict: list[str] = ['working_hours', 'working_hours','work_schedule_by_days','professional_roles']
+            list_of_dict: list[str] = ['work_format', 'working_hours','work_schedule_by_days','professional_roles']
             for dictionary_name in list_of_dict:
                 dictionary: dict[str, str] = vacancy_json.get(dictionary_name, [])
                 if dictionary is None:

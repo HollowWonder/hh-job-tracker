@@ -28,7 +28,7 @@ class Project:
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)
     
-    def get_str_paths(self, name: str):
+    def get_str_paths(self) -> dict[str, str]:
         return {
             'base': str(self.base_dir),
             'data': str(self.data_dir),
