@@ -5,6 +5,10 @@ import logging.config
 logging.getLogger("httpx").disabled = True
 logging.getLogger("httpcore").disabled = True
 
+SETTINGS: dict[str, str] = {
+    "MAIN_CURRENCY": "USD"
+}
+
 class Project:
     def __init__(self) -> None:
         self.base_dir: Path = Path(__file__).parent
