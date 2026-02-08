@@ -1,0 +1,200 @@
+{
+    "vacancies": [{
+        "id": "130117254",
+        "premium": false,
+        "name": "Водитель с автомобилем",
+        "department": null,
+        "has_test": false,
+        "response_letter_required": false,
+        "area": {
+            "id": "160",
+            "name": "Алматы",
+            "url": "https://api.hh.ru/areas/160"
+        },
+        "salary": {
+            "from": 500000,
+            "to": null,
+            "currency": "KZT",
+            "gross": false
+        },
+        "salary_range": {
+            "from": 500000,
+            "to": null,
+            "currency": "KZT",
+            "gross": false,
+            "mode": {
+            "id": "MONTH",
+            "name": "За месяц"
+            },
+            "frequency": {
+            "id": "MONTHLY",
+            "name": "Раз в месяц"
+            }
+        },
+        "type": {
+            "id": "open",
+            "name": "Открытая"
+        },
+        "address": null,
+        "response_url": null,
+        "sort_point_distance": null,
+        "published_at": "2026-02-03T10:23:12+0300",
+        "created_at": "2026-02-03T10:23:12+0300",
+        "archived": false,
+        "apply_alternate_url": "https://hh.ru/applicant/vacancy_response?vacancyId=130117254",
+        "show_logo_in_search": null,
+        "show_contacts": false,
+        "insider_interview": null,
+        "url": "https://api.hh.ru/vacancies/130117254?host=hh.ru",
+        "alternate_url": "https://hh.ru/vacancy/130117254",
+        "relations": [],
+        "employer": {
+            "id": "1578628",
+            "name": "CleanMaster",
+            "url": "https://api.hh.ru/employers/1578628",
+            "alternate_url": "https://hh.ru/employer/1578628",
+            "logo_urls": {
+            "original": "https://img.hhcdn.ru/employer-logo-original-round/2303987.jpeg",
+            "90": "https://img.hhcdn.ru/employer-logo-round/2303988.jpeg",
+            "240": "https://img.hhcdn.ru/employer-logo-round/2303989.jpeg"
+            },
+            "vacancies_url": "https://api.hh.ru/vacancies?employer_id=1578628",
+            "country_id": 3,
+            "accredited_it_employer": false,
+            "trusted": true
+        },
+        "snippet": {
+            "requirement": "Опыт работы водителем не менее 1 года, предпочтительно с рекомендациями (контактами работодателей). Ответственность, исполнительность, аккуратность. Знание города и умение планировать...",
+            "responsibility": "Своевременная подача автомобиля и безопасное вождение работодателя и членов семьи. Поддержание автомобиля в чистоте и исправном состоянии (мойка, заправка, регулярное..."
+        },
+        "contacts": null,
+        "schedule": {
+            "id": "fullDay",
+            "name": "Полный день"
+        },
+        "working_days": [],
+        "working_time_intervals": [],
+        "working_time_modes": [],
+        "accept_temporary": false,
+        "fly_in_fly_out_duration": [],
+        "work_format": [],
+        "working_hours": [
+            {
+            "id": "HOURS_8",
+            "name": "8 часов"
+            }
+        ],
+        "work_schedule_by_days": [
+            {
+            "id": "SIX_ON_ONE_OFF",
+            "name": "6/1"
+            }
+        ],
+        "accept_labor_contract": false,
+        "civil_law_contracts": [],
+        "night_shifts": false,
+        "professional_roles": [
+            {
+            "id": "21",
+            "name": "Водитель"
+            }
+        ],
+        "accept_incomplete_resumes": false,
+        "experience": {
+            "id": "between1And3",
+            "name": "От 1 года до 3 лет"
+        },
+        "employment": {
+            "id": "full",
+            "name": "Полная занятость"
+        },
+        "employment_form": {
+            "id": "FULL",
+            "name": "Полная"
+        },
+        "internship": false,
+        "adv_response_url": null,
+        "is_adv_vacancy": false,
+        "adv_context": null
+    }],
+    "filters": [
+        {
+        "salary_from": 100000
+        },
+        {
+        "salary_from": [100000, 200000]
+        },
+        {
+        "salary_to": 300000
+        },
+        {
+        "salary_to": [150000, 250000]
+        },
+        {
+        "salary_currency": "RUB"
+        },
+        {
+        "employer_name": "IT"
+        },
+        {
+        "area_name": "Москва"
+        },
+        {
+        "experience": "От 3 до 6 лет"
+        },
+        {
+        "experience": ["От 1 года до 3 лет", "От 3 до 6 лет"]
+        },
+        {
+        "schedule": "Полный день"
+        },
+        {
+        "employment": "Полная занятость"
+        },
+        {
+        "salary_mode": "За месяц"
+        },
+        {
+        "salary_frequency": "Раз в месяц"
+        },
+        {
+        "work_formats": "Удаленная работа"
+        },
+        {
+        "working_hours": "8 часов"
+        },
+        {
+        "work_schedule_by_days": "5/2"
+        },
+        {
+        "professional_roles": "Программист"
+        },
+        {
+        "archived": false
+        },
+        {
+        "name": "разработчик"
+        },
+        {
+        "snippet_requirement": "Python"
+        },
+        {
+        "snippet_responsibility": "разработка"
+        },
+        {
+        "salary_from": [null, 200000]
+        },
+        {
+        "salary_to": [300000, null]
+        },
+        {
+        "area_name": ["Москва", "Санкт-Петербург"]
+        },
+        {
+        "published_at": ["2026-01-01", "2026-02-01"]
+        },
+        {
+        "experience": ["Нет опыта", "От 1 года до 3 лет", "От 3 до 6 лет"]
+        }
+    ]
+}

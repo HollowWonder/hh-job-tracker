@@ -18,13 +18,14 @@ class Project:
     def _init_paths(self) -> None:
         """ initialization directories and files paths """
         self.data_dir: Path = self.base_dir / "data"
+        self.tests_dir: Path = self.base_dir / "tests"
 
+        self.testdata: Path = self.tests_dir / "testdata.json"
         self.logs_dir: Path = self.data_dir / "logs"
         self.charts_dir: Path = self.data_dir / "charts"
 
         self.db_file: Path = self.data_dir / "database.db"
         self.vacancies_json: Path = self.data_dir / "vacancies.json"
-    
     def _create_directories(self) -> None:
         """ Creating directories """
         directories: list[Path] = [self.data_dir, self.logs_dir, self.charts_dir]
@@ -35,11 +36,13 @@ class Project:
     def get_str_paths(self) -> dict[str, str]:
         return {
             'base': str(self.base_dir),
+            'tests': str(self.tests_dir),
             'data': str(self.data_dir),
             'logs': str(self.logs_dir),
             'charts': str(self.charts_dir),
             'database': str(self.db_file),
-            'vacancies': str(self.vacancies_json)
+            'vacancies': str(self.vacancies_json),
+            'testdata': str(self.testdata)
         }
 
 
