@@ -16,8 +16,9 @@ def parse_command(args) -> None:
     parse: APIParse = APIParse(log_path=args.log_path, json_path=args.json_path)
     db: DataBaseCore = DataBaseCore(db_path=args.db_path, log_path=args.log_path, storage_path=args.json_path)
     charts: Charts = Charts(log_path=args.log_path, charts_path=args.charts_path)
-    filt: Filter = Filter(db_path=args.db_path, log_path=args.log_path,)
+    filt: Filter = Filter(db_path=args.db_path, log_path=args.log_path, tmpdb_path=args.tmpdb_path, overview_path=args.op, details_path=args.dp)
     df: pd.DataFrame = filt.get_merge_dataframe()
+
 
     parse.run()
     db.convert_data()
@@ -41,7 +42,7 @@ def filter_command(args) -> pd.DataFrame:
 
 def chart_command(args) -> None:
     charts: Charts = Charts(log_path=args.log_path, charts_path=args.charts_path)
-    f = Filter(db_path=args.db_path, log_path=args.log_path)
+    f = Filter(db_path=args.db_path, log_path=args.log_path, tmpdb_path=args.tmpdb_path, overview_path=args.op, details_path=args.dp)
     df = f.get_merge_dataframe()
     charts.create_chart_from_template(df, template_name=args.template, file_name=args.file_name)
     print(f"graph '{args.template}' was saved in {args.charts_path}")
@@ -53,6 +54,9 @@ def main():
     parse_p = subparsers.add_parser('parse', help='run full parsing')
     parse_p.add_argument('--log-path', default=PATHS.get('logs'))
     parse_p.add_argument('--json-path', default=PATHS.get('vacancies'))
+    parse_p.add_argument('--tmpdb_path', default=PATHS.get('tmpdb'))
+    parse_p.add_argument('--op', default=PATHS.get('overview'))
+    parse_p.add_argument('--dp', default=PATHS.get('details'))
     parse_p.add_argument('--db-path', default=PATHS.get('database'))
     parse_p.add_argument('--charts-path', default=PATHS.get('charts'))
     parse_p.set_defaults(func=parse_command)
@@ -70,6 +74,9 @@ def main():
     chart_p = subparsers.add_parser('chart', help='Creating graph with template')
     chart_p.add_argument('template', choices=list(CHART_TEMPLATES.keys()))
     chart_p.add_argument('--charts-path', default=PATHS.get('charts'))
+    chart_p.add_argument('--tmpdb_path', default=PATHS.get('tmpdb'))
+    chart_p.add_argument('--op', default=PATHS.get('overview'))
+    chart_p.add_argument('--dp', default=PATHS.get('details'))
     chart_p.add_argument('--db-path', default=PATHS.get('database'))
     chart_p.add_argument('--log-path', default=PATHS.get('logs'))
     chart_p.add_argument('--file-name', default=None)
