@@ -19,10 +19,16 @@ class Filter():
             apply_filters: applies filters on table or tables in database/dataframe """
     logger: logging.Logger
     db_path: str
+    tmpdb_path: str
+    overview_path: str
+    details_path: str
 
     df: pd.DataFrame
-    def __init__(self, db_path: str, log_path: str) -> None:
+    def __init__(self, db_path: str, log_path: str, tmpdb_path: str, overview_path: str, details_path: str) -> None:
         self.db_path = db_path
+        self.tmpdb_path = tmpdb_path
+        self.overview_path = overview_path
+        self.details_path = details_path
         self.logger = setup_logger(log_path, log_name='filter')
     
     def get_merge_dataframe(self) -> pd.DataFrame:
@@ -32,17 +38,9 @@ class Filter():
                         vo.id, vo.name, vo.salary_from, vo.salary_to, vo.salary_currency,
                         vo.employer_name, vo.area_name, vo.experience, vo.schedule, vo.employment,
                         vo.published_at, vo.alternate_url, vo.archived,
-                        vd.salary_mode, vd.salary_frequency, vd.snippet_requirement, vd.snippet_responsibility,
-                        GROUP_CONCAT(wf.work_format, ',') AS work_formats,
-                        GROUP_CONCAT(wh.hour_type, ',') AS working_hours,
-                        GROUP_CONCAT(wsbd.work_day, ',') AS work_schedule_by_days,
-                        GROUP_CONCAT(pr.role_name, ',') AS professional_roles
+                        vd.salary_mode, vd.salary_frequency, vd.snippet_requirement, vd.snippet_responsibility
                     FROM vacancies_overview vo
                     LEFT JOIN vacancies_details vd ON vo.id = vd.vacancy_id
-                    LEFT JOIN work_format wf ON vo.id = wf.vacancy_id
-                    LEFT JOIN working_hours wh ON vo.id = wh.vacancy_id
-                    LEFT JOIN work_schedule_by_days wsbd ON vo.id = wsbd.vacancy_id
-                    LEFT JOIN professional_roles pr ON vo.id = pr.vacancy_id
                     GROUP BY vo.id""", con=conn)
                 self.logger.debug('dataframe was received')
                 return dataframe
@@ -71,7 +69,7 @@ class Filter():
                 elif isinstance(value, str):
                     # param of database contains str value
                     df = df[df[field].str.contains(value, na=False)]
-                elif isinstance(value, tuple) and len(value) == 2:
+                elif isinstance(value, list) and len(value) == 2:
                     # param of database in range (value[0] to va;ue[1])
                     if value[0] is None:
                         df = df[df[field] <= value[1]]
@@ -93,4 +91,23 @@ class Filter():
         if all(params in df_params for params in filter_params) is False:
             self.logger.error('wrong parameter name in filters')
             raise ValueError
+    
+    def split_df_merged_to_data(self, df: pd.DataFrame) -> None:
+        """ split merged dataframe to dict with list of data """
+        try:
+            data: dict[str, pd.DataFrame] = {
+                'vacancies_overview': df[['id', 'name', 'salary_from', 'salary_to', 'salary_currency', 'employer_name', 'area_name', 'experience', 'schedule', 'employment', 'published_at', 'alternate_url', 'archived']],
+                'vacancies_details': df[['id', 'salary_mode', 'salary_frequency', 'snippet_requirement', 'snippet_responsibility']]
+            }
+            data.get('vacancies_overview').to_csv(self.overview_path, index=False, encoding='utf-8')
+            data.get('vacancies_details').to_csv(self.details_path, index=False, encoding='utf-8')
+
+            with sqlite3.connect(self.tmpdb_path) as conn:
+                data.get('vacancies_overview').to_sql('vacancies_overview', con=conn, if_exists='replace', index=False)
+                data.get('vacancies_details').to_sql('vacancies_details', con=conn, if_exists='replace', index= False)
+            self.logger.debug(f'filltered database was saved in {self.tmpdb_path} and ( overview - {self.overview_path}, details - {self.details_path})')
+        except Exception as e:
+            self.logger.error(f'something went wrong in split filltered dataframe: {e}')
+            raise Exception
+
         

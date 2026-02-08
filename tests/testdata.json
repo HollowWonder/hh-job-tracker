@@ -158,18 +158,6 @@
         "salary_frequency": "Раз в месяц"
         },
         {
-        "work_formats": "Удаленная работа"
-        },
-        {
-        "working_hours": "8 часов"
-        },
-        {
-        "work_schedule_by_days": "5/2"
-        },
-        {
-        "professional_roles": "Программист"
-        },
-        {
         "archived": false
         },
         {
@@ -183,9 +171,6 @@
         },
         {
         "salary_from": [null, 200000]
-        },
-        {
-        "salary_to": [300000, null]
         },
         {
         "area_name": ["Москва", "Санкт-Петербург"]

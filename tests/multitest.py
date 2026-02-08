@@ -53,28 +53,8 @@ def test_sort_vacancies_details() -> None:
             assert responsibility[:20] == details.get('responsibility')[:20]
         else:
             assert None == details.get('responsibility')
-        
-        if vacancy.get('work_format'):
-            wf_list: list = list(details.get('work_format').values())
-            for element in vacancy.get('work_format', []):
-                assert element.get('name') in wf_list
-        
-        if vacancy.get('working_hours'):
-            wh_list: list[str] = list(details.get('working_hours', {}).values())
-            for element in vacancy.get('working_hours', []):
-                assert element.get('name') in wh_list
-        
-        if vacancy.get('work_schedule_by_days'):
-            wsby_list: list[str] = list(details.get('work_schedule_by_days', {}).values())
-            for element in vacancy.get('work_schedule_by_days', []):
-                assert element.get('name') in wsby_list
-        
-        if vacancy.get('professional_roles'):
-            pr_list: list[str] = list(details.get('professional_roles', {}).values())
-            for element in vacancy.get('professional_roles', []):
-                assert element.get('name') in pr_list
 
-filt = Filter(paths.get('database'),paths.get('logs'))
+filt = Filter(paths.get('database'), paths.get('logs'), paths.get('tmpdb'), paths.get('overview'), paths.get('details'))
 
 def test_get_merge_dataframe() -> None:
     assert filt.get_merge_dataframe() is not None

@@ -8,9 +8,9 @@ logging.getLogger("httpcore").disabled = True
 SETTINGS: dict[str, str] = {
     "MAIN_CURRENCY": "USD",
     "FILTER": {
-        "salary_from": 1000,
-        "salary_to": 2000,
-        "experience": "Нет опыта"
+        "salary_from": [100, None],
+        "salary_to": [1000,2000],
+        "experience": "Нет опыта",
     },
     "API_PARAMS": {
         'area': 113,
@@ -33,18 +33,23 @@ class Project:
     
     def _init_paths(self) -> None:
         """ initialization directories and files paths """
-        self.data_dir: Path = self.base_dir / "data"
         self.tests_dir: Path = self.base_dir / "tests"
-
         self.testdata: Path = self.tests_dir / "testdata.json"
+
+        self.data_dir: Path = self.base_dir / "data"
+
         self.logs_dir: Path = self.data_dir / "logs"
         self.charts_dir: Path = self.data_dir / "charts"
+        self.tmp_dir: Path = self.data_dir / "tmp"
 
         self.db_file: Path = self.data_dir / "database.db"
         self.vacancies_json: Path = self.data_dir / "vacancies.json"
+        self.tmpdb_file: Path = self.tmp_dir / "tmpdb.db"
+        self.overview_cvs: Path = self.tmp_dir / "overview.csv"
+        self.details_cvs: Path = self.tmp_dir / "details.csv"
     def _create_directories(self) -> None:
         """ Creating directories """
-        directories: list[Path] = [self.data_dir, self.logs_dir, self.charts_dir]
+        directories: list[Path] = [self.data_dir, self.logs_dir, self.charts_dir, self.tmp_dir]
 
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)
@@ -58,7 +63,11 @@ class Project:
             'charts': str(self.charts_dir),
             'database': str(self.db_file),
             'vacancies': str(self.vacancies_json),
-            'testdata': str(self.testdata)
+            'testdata': str(self.testdata),
+            'tmp': str(self.tmp_dir),
+            'overview': str(self.overview_cvs),
+            'details': str(self.details_cvs),
+            'tmpdb': str(self.tmpdb_file)
         }
 
 

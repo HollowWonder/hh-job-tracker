@@ -28,7 +28,7 @@ def parse_command(args) -> None:
 
 def filter_command(args) -> pd.DataFrame:
     """ Command for get filtered dataframe """
-    f = Filter(db_path=args.db_path, log_path=args.log_path)
+    f = Filter(db_path=args.db_path, log_path=args.log_path, tmpdb_path=args.tmpdb_path, overview_path=args.op, details_path=args.dp)
     df = f.get_merge_dataframe()
     if args.sort_by:
         sort_by: str = args.sort_by
@@ -36,7 +36,8 @@ def filter_command(args) -> pd.DataFrame:
         sort_type: bool = args.sort_type
     
     filltered_df = f.apply_filters(dataframe=df, filters=SETTINGS.get('FILTER'), sort_by=sort_by, sort_type=False)
-    print(filltered_df.head(20))
+    f.split_df_merged_to_data(filltered_df)
+    print("filltered df was saved in data/tmp/...")
 
 def chart_command(args) -> None:
     charts: Charts = Charts(log_path=args.log_path, charts_path=args.charts_path)
@@ -59,6 +60,9 @@ def main():
     filter_p = subparsers.add_parser('filter', help='Apply fillters and snow it ')
     filter_p.add_argument('--db-path', default=PATHS.get('database'))
     filter_p.add_argument('--log-path', default=PATHS.get('logs'))
+    filter_p.add_argument('--tmpdb_path', default=PATHS.get('tmpdb'))
+    filter_p.add_argument('--op', default=PATHS.get('overview'))
+    filter_p.add_argument('--dp', default=PATHS.get('details'))
     filter_p.add_argument('--sort_by', type=str, default='salary_from')
     filter_p.add_argument('--sort_type', type=bool, default=False)
     filter_p.set_defaults(func=filter_command)

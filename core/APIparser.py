@@ -37,10 +37,6 @@ class VacancyDetails(TypedDict, total=False):
     salary_frequency: Optional[str]
     requirement: Optional[str]
     responsibility: Optional[str]
-    work_formats: dict[str, str]
-    working_hours: dict[str, str]
-    work_schedule_by_days: dict[str, str]
-    professional_roles: dict[str, str]
 
 class VacancyData(TypedDict, total=False):
     overview: VacancyOverview
@@ -172,15 +168,6 @@ class APIParse:
                 'requirement': requirement,
                 'responsibility': responsibility
             }
-            list_of_dict: list[str] = ['work_format', 'working_hours','work_schedule_by_days','professional_roles']
-            for dictionary_name in list_of_dict:
-                dictionary: dict[str, str] = vacancy_json.get(dictionary_name, [])
-                if dictionary is None:
-                    continue
-                for element in dictionary:
-                    details_data[dictionary_name] = {
-                        element.get('id'): element.get('name')
-                    }
             return details_data
         except Exception as e:
             raise Exception(f"details - {e}")
