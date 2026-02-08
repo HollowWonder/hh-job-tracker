@@ -6,7 +6,7 @@ import pandas as pd
 import json
 from datetime import datetime
 from typing import Any, Optional, TypedDict, TypeAlias
-from config import setup_logger
+from config import setup_logger, SETTINGS
 
 def get_json_element(directory: dict, element_name: str = "name") -> str:
         """ safe getting name from directory """
@@ -53,12 +53,7 @@ class APIParse:
     vacancies: list[dict] = []
 
     API_URL: str = "https://api.hh.ru/vacancies"
-    DEFAULT_PARAMS: dict[str, float | int | str] = {
-        'area': 113,
-        'per_page': 100,
-        'industry': 7,
-        'page': 0
-    }
+    DEFAULT_PARAMS: dict[str, float | int | str] = SETTINGS.get('API_PARAMS')
     """ all another params for search vacancy you can find on:
         1. https://api.hh.ru/openapi/redoc#tag/Poisk-vakansij
         2. https://api.hh.ru/dictionaries, but there not always correct info """

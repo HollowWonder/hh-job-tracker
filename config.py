@@ -6,8 +6,24 @@ logging.getLogger("httpx").disabled = True
 logging.getLogger("httpcore").disabled = True
 
 SETTINGS: dict[str, str] = {
-    "MAIN_CURRENCY": "USD"
+    "MAIN_CURRENCY": "USD",
+    "FILTER": {
+        "salary_from": 1000,
+        "salary_to": 2000,
+        "experience": "Нет опыта"
+    },
+    "API_PARAMS": {
+        'area': 113,
+        'per_page': 100,
+        'industry': 7,
+        'page': 0
+    }
 }
+""" all another params for search vacancy you can find on:
+        1. https://api.hh.ru/openapi/redoc#tag/Poisk-vakansij
+        2. https://api.hh.ru/dictionaries, but there not always correct info
+    all params for filter you can find in structure of database in database or in comments of script db/sql_handler. In order to use the filter without problems, I recommend reading the comments in core/filter.py """
+
 
 class Project:
     def __init__(self) -> None:

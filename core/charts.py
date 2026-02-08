@@ -153,7 +153,7 @@ CHART_TEMPLATES: dict[str, dict[str, Any]] = {
         "main_column": "salary_from",
         "chart_type": "hist",
         "title": "Распределение зарплат (от)",
-        "label_x": "Зарплата (RUB)",
+        "label_x": "Зарплата",
         "label_y": "Количество вакансий",
         "bins": 30,
         "grid": True

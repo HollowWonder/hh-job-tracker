@@ -66,10 +66,13 @@ class Filter():
             for field, value in filters.items():
                 df: pd.DataFrame = dataframe
                 if isinstance(value, (int, float)):
+                    # param of database = int value
                     df = df[df[field] == value]
                 elif isinstance(value, str):
+                    # param of database contains str value
                     df = df[df[field].str.contains(value, na=False)]
                 elif isinstance(value, tuple) and len(value) == 2:
+                    # param of database in range (value[0] to va;ue[1])
                     if value[0] is None:
                         df = df[df[field] <= value[1]]
                     elif value[1] is None:
