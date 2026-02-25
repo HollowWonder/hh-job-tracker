@@ -71,71 +71,48 @@ class Project:
         }
 
 
-""" configuration for logs """
-LOGGING_CONFIG = {
-    'version': 1,
-    'disable_existing_loggers': True, # True/False - enable/disable exists loggers
-    'formatters': {
-        'file_formatter': { # format for log files 
-            'format': '[%(asctime)s - %(name)s - %(levelname)s]: %(message)s',
-            'datafmt': '%Y-%m-%d %H:%M:%S'
-        },
-        'console_formatter': { # format for console output logs
-            'format': '[%(levelname)s]: %(message)s'
-        }
-    },
-    'handlers': {
-        'file_handler': { # config for log files
-        'class': 'logging.handlers.RotatingFileHandler',
-        'formatter': 'file_formatter'
-        },
-        'console_handler': { # config for console logs
-            'class': 'logging.StreamHandler',
-            'formatter': 'console_formatter'
-        }
-    },
-    'root': {
-        'handlers': ['file_handler', 'console_handler'],
-        'level': 'DEBUG'
-    }
-}
+
 def setup_logger(file_path: str,
-                log_name: "",
+                log_name: str = "",
                 file_name: str = "app",
                 file_log_level: int = logging.DEBUG,
                 console_log_level: int = logging.INFO,
                 maxBytes: float = 1024*1024*5,
                 backupCount: int = 3) -> logging.Logger:
-    """ setup logger and getting it
-
-        args:
-            - file_path: path to directory with logs
-        
-        optional args:
-            - file_name: set name for logs and their file. Name will 
-            - file_log_level: set level for file logs
-            - console_log_level: set level for console logs
-            - maxBytes: set max size for file logs
-            - backupCount: set count of log backups
-    """
-    """ logging settings for not saving httpx logs """
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger("httpcore").setLevel(logging.WARNING)
-    logging.getLogger("h11").setLevel(logging.WARNING)
+    """ setup logger and getting it """
+    
+    for lib in ['httpx', 'httpcore', 'h11', 'matplotlib', 'PIL']:
+        logging.getLogger(lib).setLevel(logging.WARNING)
     
     try:
-        handlers = LOGGING_CONFIG['handlers']
-        handlers['console_handler']['level'] = console_log_level
-
-        file_handler = handlers['file_handler']
-        file_handler['filename'] = f"{file_path}/{file_name}.log"
-        file_handler['maxBytes'] = maxBytes
-        file_handler['backupCount'] = backupCount
-
-        logging.config.dictConfig(LOGGING_CONFIG)
-
-        log_name = log_name if log_name != "" else file_name
+        log_name = log_name if log_name else file_name
         logger = logging.getLogger(log_name)
+        logger.setLevel(logging.DEBUG)
+        
+        if logger.handlers:
+            logger.handlers.clear()
+        
+        log_filename = f"{file_path}/{file_name}.log"
+        file_handler = logging.handlers.RotatingFileHandler(
+            log_filename, 
+            maxBytes=maxBytes, 
+            backupCount=backupCount
+        )
+        file_handler.setLevel(file_log_level)
+        file_handler.setFormatter(logging.Formatter(
+            '[%(asctime)s - %(name)s - %(levelname)s]: %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
+        ))
+        
+        console_handler = logging.StreamHandler()
+        console_handler.setLevel(console_log_level)
+        console_handler.setFormatter(logging.Formatter(
+            '[%(levelname)s]: %(message)s'
+        ))
+        
+        logger.addHandler(file_handler)
+        logger.addHandler(console_handler)
+        
         return logger
     except Exception as e:
         raise Exception(f"error in setting logs: {e}")

@@ -1,8 +1,8 @@
 import pandas as pd
 import sqlite3
 import logging
+
 from typing import Any, TypeAlias
-from config import setup_logger
 from db.sql_handler import InitDataBase
 
 MHT = InitDataBase.MUST_HAVE_TABLES
@@ -29,7 +29,7 @@ class Filter():
         self.tmpdb_path = tmpdb_path
         self.overview_path = overview_path
         self.details_path = details_path
-        self.logger = setup_logger(log_path, log_name='filter')
+        self.logger = logging.getLogger('filter')
     
     def get_merge_dataframe(self) -> pd.DataFrame:
         try:

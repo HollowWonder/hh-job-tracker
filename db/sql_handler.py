@@ -3,9 +3,9 @@ import logging
 import pandas as pd
 import json
 import httpx
+
 from config import SETTINGS
 from core.APIparser import VacancyStorage
-from config import setup_logger
 
 class InitDataBase():
     db_path: str
@@ -14,7 +14,7 @@ class InitDataBase():
     MUST_HAVE_TABLES: list[str] = ['vacancies_overview', 'vacancies_details', 'currencies']
     def __init__(self, db_path:str, log_path:str):
         self.db_path = db_path
-        self.logger = setup_logger(log_path, log_name="DataBase")
+        self.logger = logging.getLogger('database')
         self._create_tables()
     
     TABLES: dict[str, str] = {

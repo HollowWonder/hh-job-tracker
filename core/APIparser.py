@@ -4,9 +4,10 @@ import fake_useragent
 import sqlite3
 import pandas as pd
 import json
+
 from datetime import datetime
 from typing import Any, Optional, TypedDict, TypeAlias
-from config import setup_logger, SETTINGS
+from config import SETTINGS
 
 def get_json_element(directory: dict, element_name: str = "name") -> str:
         """ safe getting name from directory """
@@ -60,7 +61,7 @@ class APIParse:
     logger: logging.Logger
     json_path: str
     def __init__(self, log_path: str, json_path: str) -> None:
-        self.logger = setup_logger(file_path=log_path, log_name="API", file_name="scraper")
+        self.logger = logging.getLogger('API')
         self.json_path = json_path
     
     def run(self) -> None:

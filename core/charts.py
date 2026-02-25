@@ -1,15 +1,15 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import logging
+
 from typing import Optional, Any
-from config import setup_logger
 
 class Charts():
     logger: logging.Logger
     charts_path: str
 
     def __init__(self, log_path: str, charts_path: str) -> None:
-        self.logger = setup_logger(log_path, log_name='charts')
+        self.logger = logging.getLogger('charts')
         self.charts_path = charts_path
    
     def save_chart(self, file_name: Optional[str]) -> None:
